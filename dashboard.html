@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Mining Helmet - Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes pulse-ring {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+        .pulse-ring { animation: pulse-ring 2s ease-in-out infinite; }
+    </style>
+</head>
+<body class="bg-gray-900 text-white">
+    <div class="min-h-screen p-6">
+        <div class="max-w-7xl mx-auto">
+            <!-- Header -->
+            <header class="mb-6">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 bg-yellow-600 rounded-lg flex items-center justify-center text-2xl">
+                            ⛑️
+                        </div>
+                        <div>
+                            <h1 class="text-3xl font-bold">Smart Mining Helmet - Surface Dashboard</h1>
+                            <p class="text-gray-400">Real-time underground monitoring system via LoRa</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Connection Status -->
+                    <div id="connectionStatus" class="flex items-center gap-2 px-4 py-2 rounded-lg bg-gray-700 border border-gray-600">
+                        <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636a9 9 0 010 12.728m0 0l-2.829-2.829m2.829 2.829L21 21M15.536 8.464a5 5 0 010 7.072m0 0l-2.829-2.829m-4.243 2.829a4.978 4.978 0 01-1.414-2.83m-1.414 5.658a9 9 0 01-2.167-9.238m7.824 2.167a1 1 0 111.414 1.414m-1.414-1.414L3 3m8.293 8.293l1.414 1.414"/>
+                        </svg>
+                        <span class="text-gray-400">Connecting...</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Mine Map -->
+                <div class="lg:col-span-2 bg-gray-800 rounded-lg p-6">
+                    <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                        Underground Location Tracking
+                    </h2>
+                    <div id="minerMap" class="relative bg-gray-700 rounded-lg h-96 border-2 border-gray-600">
+                        <div class="absolute top-2 left-2 text-xs text-gray-400">Tunnel Network</div>
+                        
+                        <!-- Tunnel paths -->
+                        <svg class="absolute inset-0 w-full h-full">
+                            <line x1="50" y1="200" x2="550" y2="200" stroke="#4b5563" stroke-width="40" />
+                            <line x1="300" y1="50" x2="300" y2="350" stroke="#4b5563" stroke-width="40" />
+                        </svg>
+
+                        <!-- Miners will be inserted here dynamically -->
+                    </div>
+
+                    <!-- Legend -->
+                    <div class="flex gap-6 mt-4 text-sm">
+                        <div class="flex items-center gap-2">
+                            <div class="w-4 h-4 bg-green-500 rounded-full"></div>
+                            <span>Safe</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="w-4 h-4 bg-yellow-500 rounded-full"></div>
+                            <span>Warning</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="w-4 h-4 bg-red-500 rounded-full"></div>
+                            <span>Danger</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Miner Details -->
+                <div class="bg-gray-800 rounded-lg p-6">
+                    <h2 class="text-xl font-bold mb-4">Miner Details</h2>
+                    <div id="minerDetails" class="bg-gray-700 rounded-lg p-8 text-center">
+                        <svg class="w-16 h-16 mx-auto text-gray-500 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                        </svg>
+                        <p class="text-gray-400 text-lg mb-2">No Helmet Data</p>
+                        <p class="text-gray-500 text-sm">Waiting for helmets to come online...</p>
+                    </div>
+                </div>
+
+                <!-- Alerts Panel -->
+                <div class="lg:col-span-3 bg-gray-800 rounded-lg p-6">
+                    <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                        </svg>
+                        System Alerts
+                    </h2>
+                    <div id="alertsList" class="space-y-2 max-h-64 overflow-y-auto">
+                        <p class="text-gray-400 text-center py-4">No alerts - All systems normal</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Info -->
+            <div class="mt-6 bg-gray-800 rounded-lg p-4">
+                <h3 class="font-bold mb-2">System Features</h3>
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-4 text-sm">
+                    <div class="text-center">
+                        <div class="text-green-400 font-bold">LoRa</div>
+                        <div class="text-gray-400">Long Range Comms</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-green-400 font-bold">GPS</div>
+                        <div class="text-gray-400">Location Tracking</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-green-400 font-bold">Ultrasonic</div>
+                        <div class="text-gray-400">Object Detection</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-green-400 font-bold">DHT22</div>
+                        <div class="text-gray-400">Temp & Humidity</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-green-400 font-bold">PIR</div>
+                        <div class="text-gray-400">Motion Detection</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // WebSocket connection
+        let ws = null;
+        let miners = {};
+        let selectedMinerId = null;
+        let alerts = [];
+
+        // Connect to WebSocket server
+        function connect() {
+            ws = new WebSocket('ws://localhost:3001');
+            
+            ws.onopen = () => {
+                console.log('✓ Connected to helmet data server');
+                updateConnectionStatus(true);
+            };
+            
+            ws.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                
+                if (data.type === 'helmetUpdate' && data.miners) {
+                    // Update miners data
+                    data.miners.forEach(miner => {
+                        const prevMiner = miners[miner.id];
+                        
+                        // Check for alerts
+                        if (prevMiner) {
+                            if (miner.objDetected && !prevMiner.objDetected) {
+                                addAlert(`FALLING OBJECT detected near ${miner.name}!`, 'danger');
+                            }
+                            if (miner.temp > 38 && prevMiner.temp <= 38) {
+                                addAlert(`CRITICAL temperature for ${miner.name}: ${miner.temp.toFixed(1)}°C`, 'danger');
+                            }
+                            if (!miner.motion && prevMiner.motion) {
+                                addAlert(`No motion detected for ${miner.name}`, 'warning');
+                            }
+                        }
+                        
+                        miners[miner.id] = miner;
+                    });
+                    
+                    // Auto-select first miner if none selected
+                    if (!selectedMinerId && data.miners.length > 0) {
+                        selectedMinerId = data.miners[0].id;
+                    }
+                    
+                    updateUI();
+                }
+            };
+            
+            ws.onerror = (error) => {
+                console.error('WebSocket error:', error);
+                updateConnectionStatus(false);
+            };
+            
+            ws.onclose = () => {
+                console.log('WebSocket closed. Reconnecting...');
+                updateConnectionStatus(false);
+                setTimeout(connect, 3000);
+            };
+        }
+
+        function updateConnectionStatus(connected) {
+            const status = document.getElementById('connectionStatus');
+            const minerCount = Object.keys(miners).length;
+            
+            if (connected) {
+                status.className = 'flex items-center gap-2 px-4 py-2 rounded-lg bg-green-900/30 border border-green-500';
+                status.innerHTML = `
+                    <svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"/>
+                    </svg>
+                    <span class="text-green-400 font-medium">Live</span>
+                    ${minerCount > 0 ? `<span class="ml-2 text-sm text-gray-400">${minerCount} helmet${minerCount !== 1 ? 's' : ''} online</span>` : ''}
+                `;
+            } else {
+                status.className = 'flex items-center gap-2 px-4 py-2 rounded-lg bg-gray-700 border border-gray-600';
+                status.innerHTML = `
+                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636a9 9 0 010 12.728m0 0l-2.829-2.829m2.829 2.829L21 21M15.536 8.464a5 5 0 010 7.072m0 0l-2.829-2.829m-4.243 2.829a4.978 4.978 0 01-1.414-2.83m-1.414 5.658a9 9 0 01-2.167-9.238m7.824 2.167a1 1 0 111.414 1.414m-1.414-1.414L3 3m8.293 8.293l1.414 1.414"/>
+                    </svg>
+                    <span class="text-gray-400">Connecting...</span>
+                `;
+            }
+        }
+
+        function updateUI() {
+            updateMap();
+            updateDetails();
+            updateAlerts();
+        }
+
+        function updateMap() {
+            const map = document.getElementById('minerMap');
+            const minersHtml = Object.values(miners).map(miner => {
+                const color = getStatusColor(miner.status);
+                return `
+                    <div class="absolute w-12 h-12 rounded-full ${color} flex items-center justify-center cursor-pointer transform -translate-x-6 -translate-y-6 shadow-lg transition-all hover:scale-110 ${miner.status === 'danger' ? 'pulse-ring' : ''}"
+                         style="left: ${miner.x}px; top: ${miner.y}px;"
+                         onclick="selectMiner(${miner.id})">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                        </svg>
+                        ${miner.objDetected ? '<div class="absolute -top-8 left-1/2 transform -translate-x-1/2 animate-pulse text-2xl">⚠️</div>' : ''}
+                    </div>
+                `;
+            }).join('');
+            
+            // Preserve SVG, only update miners
+            const svg = map.querySelector('svg');
+            map.innerHTML = '';
+            map.appendChild(svg);
+            map.insertAdjacentHTML('beforeend', '<div class="absolute top-2 left-2 text-xs text-gray-400">Tunnel Network</div>');
+            map.insertAdjacentHTML('beforeend', minersHtml);
+        }
+
+        function updateDetails() {
+            const details = document.getElementById('minerDetails');
+            const miner = miners[selectedMinerId];
+            
+            if (!miner) {
+                details.innerHTML = `
+                    <div class="bg-gray-700 rounded-lg p-8 text-center">
+                        <svg class="w-16 h-16 mx-auto text-gray-500 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                        </svg>
+                        <p class="text-gray-400 text-lg mb-2">No Helmet Data</p>
+                        <p class="text-gray-500 text-sm">Waiting for helmets to come online...</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const ledColor = getLEDColor(miner.status);
+            
+            details.innerHTML = `
+                <div class="bg-gray-700 rounded-lg p-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-lg font-bold">${miner.name}</h3>
+                        <div class="w-3 h-3 rounded-full ${getStatusColor(miner.status)} animate-pulse"></div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <div class="text-sm text-gray-400 mb-2">💡 Helmet LED Status</div>
+                        <div class="flex gap-2 h-8 rounded overflow-hidden">
+                            <div class="flex-1" style="background-color: ${ledColor}"></div>
+                            <div class="flex-1" style="background-color: ${ledColor}"></div>
+                            <div class="flex-1" style="background-color: ${ledColor}"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-300">🌡️ Temperature</span>
+                            <span class="font-bold ${miner.temp > 35 ? 'text-red-400' : 'text-green-400'}">
+                                ${miner.temp.toFixed(1)}°C
+                            </span>
+                        </div>
+                        
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-300">💧 Humidity</span>
+                            <span class="font-bold ${miner.humidity > 80 ? 'text-yellow-400' : 'text-green-400'}">
+                                ${miner.humidity.toFixed(1)}%
+                            </span>
+                        </div>
+                        
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-300">🏃 Motion Sensor</span>
+                            <span class="font-bold ${miner.motion ? 'text-green-400' : 'text-red-400'}">
+                                ${miner.motion ? 'Active' : 'No Motion'}
+                            </span>
+                        </div>
+                        
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-300">⚠️ Object Detection</span>
+                            <span class="font-bold ${miner.objDetected ? 'text-red-400' : 'text-green-400'}">
+                                ${miner.objDetected ? 'ALERT!' : 'Clear'}
+                            </span>
+                        </div>
+                        
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-300">📍 Position</span>
+                            <span class="font-mono text-sm text-gray-400">
+                                X:${miner.x} Y:${miner.y}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    ${miner.objDetected ? `
+                        <div class="mt-4 bg-red-900/50 border border-red-500 rounded p-3 animate-pulse">
+                            <div class="text-red-400 font-bold">🚨 FALLING OBJECT DETECTED!</div>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        function updateAlerts() {
+            const alertsList = document.getElementById('alertsList');
+            
+            if (alerts.length === 0) {
+                alertsList.innerHTML = '<p class="text-gray-400 text-center py-4">No alerts - All systems normal</p>';
+                return;
+            }
+            
+            alertsList.innerHTML = alerts.map(alert => `
+                <div class="p-3 rounded-lg flex items-start gap-3 ${alert.type === 'danger' ? 'bg-red-900/30 border border-red-500' : 'bg-yellow-900/30 border border-yellow-500'}">
+                    <span class="text-2xl">${alert.type === 'danger' ? '🚨' : '⚠️'}</span>
+                    <div class="flex-1">
+                        <p class="font-medium">${alert.message}</p>
+                        <p class="text-xs text-gray-400 mt-1">${alert.time}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addAlert(message, type) {
+            const alert = {
+                id: Date.now(),
+                message,
+                type,
+                time: new Date().toLocaleTimeString()
+            };
+            alerts.unshift(alert);
+            alerts = alerts.slice(0, 10); // Keep last 10
+            updateAlerts();
+        }
+
+        function selectMiner(id) {
+            selectedMinerId = id;
+            updateDetails();
+        }
+
+        function getStatusColor(status) {
+            return {
+                'safe': 'bg-green-500',
+                'warning': 'bg-yellow-500',
+                'danger': 'bg-red-500'
+            }[status] || 'bg-gray-500';
+        }
+
+        function getLEDColor(status) {
+            return {
+                'safe': '#22c55e',
+                'warning': '#eab308',
+                'danger': '#ef4444'
+            }[status] || '#6b7280';
+        }
+
+        // Initialize connection
+        connect();
+    </script>
+</body>
+</html>
